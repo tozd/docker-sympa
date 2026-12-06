@@ -2,8 +2,10 @@
 
 trap 'echo "ERROR: $BASH_SOURCE:$LINENO $BASH_COMMAND" >&2' ERR
 
-chown -Rh :sympa /etc/sympa/*
-chown -Rh sympa:sympa /var/lib/sympa /var/spool/sympa
+# Only files with other owners are changed, so files are not rewritten on every start. This also covers files written under
+# IDs of an earlier image version, because the sympa user and group are given their IDs when the image is built.
+find /etc/sympa/* ! -group sympa -exec chown -h :sympa {} +
+find /var/lib/sympa /var/spool/sympa \( ! -user sympa -o ! -group sympa \) -exec chown -h sympa:sympa {} +
 chmod 771 /var/spool/sympa
 
 mkdir -p /run/sympa
